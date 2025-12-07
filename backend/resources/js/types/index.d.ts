@@ -23,15 +23,22 @@ export interface Product {
     id: number;
     vendor_id: number;
     nama: string;
-    kategori?: string; // <--- Tambahkan baris ini
+    kategori?: string;
     motif?: string;
     bahan?: string;
     stok: number;
     harga: number;
     deskripsi?: string;
     status: 'pending' | 'aktif' | 'blokir';
+    
+    // Relasi Database
     images: ProductImage[];
     vendor?: Vendor;
+
+    // --- PROPERTI FRONTEND TAMBAHAN (Dibuat di Controller) ---
+    image?: string;          // FIX 1: URL gambar utama (string)
+    originalPrice?: number;  // FIX 2: Harga coret (number)
+    isNew?: boolean;         // FIX 3: Badge 'New' (boolean)
 }
 
 export interface ProductImage {

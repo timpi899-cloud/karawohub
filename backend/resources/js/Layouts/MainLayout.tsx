@@ -1,24 +1,28 @@
+// File: resources/js/Layouts/MainLayout.tsx
+
 import React, { ReactNode } from 'react';
-import Header from '@/Components/Header'; // Pastikan path ini benar
-import Footer from '@/Components/Footer'; // Pastikan path ini benar
+import Header from '@/Components/Header'; // <-- Pastikan path ini benar!
+import Footer from '@/Components/Footer'; // (Asumsi Anda punya Footer.tsx)
 
 interface Props {
-    children: ReactNode;
+  children: ReactNode;
 }
 
 export default function MainLayout({ children }: Props) {
-    return (
-        <div className="min-h-screen bg-white flex flex-col">
-            {/* Header selalu muncul */}
-            <Header /> 
-            
-            {/* Konten Halaman Berubah-ubah di sini */}
-            <main className="flex-grow">
-                {children}
-            </main>
+  return (
+    <div className="min-h-screen bg-white flex flex-col">
+      
+      {/* 1. HEADER DIPANGGIL DI SINI */}
+      <Header /> 
+      
+      {/* 2. Isi Halaman (Home, Produk, dll.) */}
+      <main className="flex-grow">
+        {children}
+      </main>
 
-            {/* Footer selalu muncul */}
-            <Footer />
-        </div>
-    );
+      {/* 3. FOOTER DIPANGGIL DI SINI */}
+      <Footer />
+      
+    </div>
+  );
 }

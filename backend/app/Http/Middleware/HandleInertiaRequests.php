@@ -37,7 +37,17 @@ class HandleInertiaRequests extends Middleware
     {
         return [
             ...parent::share($request),
-            //
+            
+            // --- BAGIAN PENTING: Mengirim Data User ke Frontend ---
+            'auth' => [
+                'user' => $request->user(),
+            ],
+
+            // --- BAGIAN TAMBAHAN: Mengirim Pesan Flash (Sukses/Error) ---
+            'flash' => [
+                'message' => fn () => $request->session()->get('message'),
+                'error' => fn () => $request->session()->get('error'),
+            ],
         ];
     }
 }

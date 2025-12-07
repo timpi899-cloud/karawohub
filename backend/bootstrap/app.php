@@ -3,7 +3,8 @@
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
-use App\Http\Middleware\HandleInertiaRequests; // <--- 1. Tambahkan Import ini
+use App\Http\Middleware\HandleInertiaRequests;
+use App\Http\Middleware\CheckRole; // <--- Import ini sudah benar
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -13,9 +14,14 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
-        // 2. Daftarkan Middleware Inertia di sini
+        // 1. Daftarkan Middleware Inertia (Sudah benar)
         $middleware->web(append: [
             HandleInertiaRequests::class,
+        ]);
+
+        // 2. DAFTARKAN ALIAS 'ROLE' DI SINI (INI YANG KURANG)
+        $middleware->alias([
+            'role' => CheckRole::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {

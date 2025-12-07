@@ -1,117 +1,102 @@
 import React from 'react';
 import { Link } from '@inertiajs/react';
-import { ShoppingCart, Eye } from 'lucide-react';
+import { ShoppingBag, Heart } from 'lucide-react';
 import { Button } from '@/Components/ui/button';
-import { Card } from '@/Components/ui/card';
-import { Product } from '@/types'; // Import tipe data yang kita buat di types/index.d.ts
+import { Product } from '@/types'; 
 
-interface FeaturedProductsProps {
-  products: Product[]; // Menerima data produk dari database
+interface Props {
+  products: Product[];
 }
 
-export default function FeaturedProducts({ products = [] }: FeaturedProductsProps) {
+export default function FeaturedProducts({ products }: Props) {
   
-  // Helper untuk format Rupiah
-  const formatRupiah = (price: number) => {
-    return new Intl.NumberFormat('id-ID', {
-      style: 'currency',
-      currency: 'IDR',
-      minimumFractionDigits: 0,
-    }).format(price);
+  // Safe route helper
+  const getHref = (name: string, params?: any) => {
+    try {
+      // @ts-ignore
+      return route(name, params);
+    } catch (e) {
+      return '#';
+    }
   };
 
-  // Helper untuk mendapatkan gambar produk
-  const getProductImage = (product: Product) => {
-    if (product.images && product.images.length > 0) {
-      // Pastikan path storage sesuai config filesystems.php (biasanya perlu /storage/)
-      return `/storage/${product.images[0].url}`;
-    }
-    // Gambar default jika produk tidak punya foto
-    return 'https://placehold.co/400x600/e2e8f0/1e293b?text=No+Image';
-  };
+  if (!products || products.length === 0) {
+    return (
+      <section className="py-16 px-4">
+        <div className="max-w-7xl mx-auto text-center">
+            <h2 className="text-3xl font-bold mb-8">Featured Products</h2>
+            <p className="text-gray-500">No products available at the moment.</p>
+        </div>
+      </section>
+    );
+  }
 
   return (
-    <section className="py-16 px-4 bg-white">
+    <section className="py-16 px-4">
       <div className="max-w-7xl mx-auto">
-        <div className="text-center mb-12">
-          <h2 className="text-4xl font-bold mb-4 text-gray-900">Featured Collection</h2>
-          <p className="text-gray-600">Handpicked Karawo styles just for you</p>
+        <div className="flex justify-between items-end mb-10">
+          <div>
+            <h2 className="text-3xl font-bold mb-2">Featured Products</h2>
+            <p className="text-gray-600">Best selling authentic designs</p>
+          </div>
+          <Link href={getHref('products.women')} className="text-red-600 font-semibold hover:underline hidden md:block">
+            View All Products &rarr;
+          </Link>
         </div>
 
-        {products.length === 0 ? (
-          <div className="text-center py-10">
-            <p className="text-gray-500">Belum ada produk unggulan yang tersedia.</p>
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-            {products.map((product) => (
-              <Card 
-                key={product.id} 
-                className="overflow-hidden group cursor-pointer border-2 border-transparent hover:border-red-600 transition-all duration-300"
-              >
-                {/* Image Container */}
-                <div className="relative h-80 overflow-hidden bg-gray-100">
-                  <img
-                    src={getProductImage(product)}
-                    alt={product.nama}
-                    className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
-                  />
-                  
-                  {/* Overlay Gradient */}
-                  <div className="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors duration-300" />
-                  
-                  {/* Category Badge */}
-                  <div className="absolute top-4 right-4 bg-red-600 text-white px-3 py-1 text-xs font-bold uppercase tracking-wider rounded-sm shadow-sm">
-                    {product.kategori || 'Collection'}
-                  </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+          {products.map((product) => (
+            <div key={product.id} className="group bg-white rounded-xl border border-gray-100 hover:shadow-lg transition-all duration-300 overflow-hidden">
+              {/* Product Image */}
+              <div className="relative aspect-[3/4] overflow-hidden bg-gray-100">
+                <img 
+                  src={product.image} 
+                  alt={product.nama}
+                  className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                />
 
-                  {/* Hover Actions (Optional) */}
-                  <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300 gap-2">
-                    <Link href={`/product/${product.id}`}>
-                        <Button size="icon" variant="secondary" className="rounded-full shadow-lg hover:bg-red-600 hover:text-white">
-                            <Eye className="w-5 h-5" />
-                        </Button>
-                    </Link>
-                  </div>
+                {/* Quick Actions (Appear on Hover) */}
+                <div className="absolute bottom-4 left-0 right-0 px-4 flex gap-2 translate-y-full group-hover:translate-y-0 transition-transform duration-300 opacity-0 group-hover:opacity-100">
+                  <Button className="flex-1 bg-white text-gray-900 hover:bg-gray-100 shadow-sm border border-gray-200">
+                    <ShoppingBag className="w-4 h-4 mr-2" /> Add to Cart
+                  </Button>
+                  <Button size="icon" variant="outline" className="bg-white hover:bg-gray-100 border-gray-200">
+                    <Heart className="w-4 h-4" />
+                  </Button>
                 </div>
+              </div>
 
-                {/* Content */}
-                <div className="p-4 bg-white">
-                  <Link href={`/product/${product.id}`}>
-                    <h3 className="mb-2 font-medium text-gray-900 truncate hover:text-red-600 transition-colors">
-                        {product.nama}
+              {/* Product Info */}
+              <div className="p-4">
+                {/* FIX 1: Menggunakan 'kategori' sesuai type definition */}
+                <div className="text-xs text-gray-500 mb-1 capitalize">{product.kategori}</div> 
+                
+                <Link href={getHref('products.show', product.id)}>
+                    <h3 className="font-bold text-gray-900 mb-1 hover:text-red-600 transition-colors line-clamp-1">
+                    {product.nama}
                     </h3>
-                  </Link>
-                  
-                  {/* Vendor Name (Optional if available) */}
-                  {product.vendor && (
-                    <p className="text-xs text-gray-500 mb-2">{product.vendor.nama_toko}</p>
-                  )}
-
-                  <div className="flex items-center justify-between mt-3">
-                    <span className="text-lg font-bold text-red-600">
-                        {formatRupiah(product.harga)}
-                    </span>
-                    <Button 
-                      size="sm" 
-                      className="bg-red-600 hover:bg-red-700 text-white rounded-full px-4"
-                    >
-                      <ShoppingCart className="w-4 h-4 mr-2" />
-                      Add
-                    </Button>
-                  </div>
+                </Link>
+                
+                <div className="flex items-center gap-2">
+                   {/* FIX 2: Safety check pada harga */}
+                   <span className="font-bold text-red-600">
+                     Rp {(product.harga || 0).toLocaleString('id-ID')}
+                   </span>
+                   
+                   {product.originalPrice && product.originalPrice > (product.harga || 0) && (
+                      <span className="text-xs text-gray-400 line-through">
+                        Rp {(product.originalPrice || 0).toLocaleString('id-ID')}
+                      </span>
+                   )}
                 </div>
-              </Card>
-            ))}
-          </div>
-        )}
+              </div>
+            </div>
+          ))}
+        </div>
         
-        {/* View All Button */}
-        <div className="text-center mt-12">
-            <Link href="/shop">
-                <Button variant="outline" className="border-red-600 text-red-600 hover:bg-red-50 px-8">
-                    View All Products
-                </Button>
+        <div className="mt-8 text-center md:hidden">
+            <Link href={getHref('products.women')} className="text-red-600 font-semibold hover:underline">
+                View All Products &rarr;
             </Link>
         </div>
       </div>

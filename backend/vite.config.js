@@ -6,14 +6,19 @@ import path from 'path';
 export default defineConfig({
     plugins: [
         laravel({
-            input: 'resources/js/app.tsx', // Kita ubah entry point ke .tsx
+            // Pastikan ini adalah Array [], bukan string
+            input: [
+                'resources/css/app.css', 
+                'resources/js/app.tsx'
+            ],
             refresh: true,
         }),
         react(),
     ],
     resolve: {
         alias: {
-            '@': path.resolve(__dirname, 'resources/js'), // Alias penting untuk import
+            // Ini agar vite mengerti import '@/' sama seperti TypeScript
+            '@': '/resources/js',
         },
     },
 });
