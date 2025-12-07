@@ -9,16 +9,11 @@ const appName = import.meta.env.VITE_APP_NAME || 'KarawoHub';
 
 createInertiaApp({
     title: (title) => `${title} - ${appName}`,
-    
-    // Mencari file page di folder Pages
     resolve: (name) => resolvePageComponent(`./Pages/${name}.tsx`, import.meta.glob('./Pages/**/*.tsx')),
-    
     setup({ el, App, props }) {
         const root = createRoot(el);
         root.render(<App {...props} />);
     },
-    
-    // Loading bar merah
     progress: {
         color: '#E31E24',
     },

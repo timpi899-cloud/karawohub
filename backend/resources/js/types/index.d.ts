@@ -36,9 +36,9 @@ export interface Product {
     vendor?: Vendor;
 
     // --- PROPERTI FRONTEND TAMBAHAN (Dibuat di Controller) ---
-    image?: string;          // FIX 1: URL gambar utama (string)
-    originalPrice?: number;  // FIX 2: Harga coret (number)
-    isNew?: boolean;         // FIX 3: Badge 'New' (boolean)
+    image?: string;          
+    originalPrice?: number;  
+    isNew?: boolean;         
 }
 
 export interface ProductImage {
