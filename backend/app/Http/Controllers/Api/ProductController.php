@@ -16,31 +16,32 @@ class ProductController extends Controller
         $query = Product::with(['images']);
 
         if ($category !== 'sale') {
-             $query->where('kategori', $category); 
+            $query->where('kategori', $category);
         }
 
-        $products = $query->where('status', 'aktif') 
+        $products = $query->where('status', 'aktif')
             ->latest()
             ->paginate(12)
             ->through(function ($product) {
                 return [
                     'id' => $product->id,
                     // Fix Mapping: Menggunakan nama kolom DB
-                    'nama' => $product->nama,          
-                    'harga' => $product->harga,        
-                    
+                    'nama' => $product->nama,
+                    'harga' => $product->harga,
+
                     // Properti Tambahan untuk Frontend
                     'originalPrice' => $product->harga * 1.2, // Simulasi harga coret
-                    'image' => $product->images->first() 
-                                ? asset('storage/' . $product->images->first()->url) 
-                                : 'https://placehold.co/400',
+                    'image' => $product->images->first()
+                        ? asset('storage/' . $product->images->first()->url)
+                        // Jika tidak ada gambar di DB, gunakan URL placeholder murni
+                        : 'https://via.placeholder.com/640x480.png',
                     'kategori' => $product->kategori ?? 'General',
                     'isNew' => $product->created_at->diffInDays(now()) < 30,
                     'inStock' => $product->stok > 0
                 ];
             });
 
-        $view = 'Product/' . ucfirst($category); 
+        $view = 'Product/' . ucfirst($category);
         if ($category === 'sale') $view = 'Product/Sale';
 
         return Inertia::render($view, [

@@ -33,6 +33,7 @@ Route::get('/sale', [ProductController::class, 'index'])
 // Route Detail
 Route::get('/product/{id}', [ProductController::class, 'show'])
     ->name('products.show');
+    
 // 4. Static Pages
 Route::get('/cart', function () {
     return Inertia::render('Cart/Index');
@@ -84,11 +85,20 @@ Route::middleware(['auth'])->group(function () {
     })->name('favorites');
 
     // Vendor
-    Route::middleware(['role:vendor'])->prefix('vendor')->group(function () {
-        Route::get('/dashboard', function () {
-            return Inertia::render('Vendor/Dashboard');
-        })->name('vendor.dashboard');
-    });
+    // routes/web.php
+// ...
+Route::middleware(['role:vendor'])->prefix('vendor')->group(function () {
+    Route::get('/dashboard', function () {
+        return Inertia::render('Vendor/Dashboard');
+    })->name('vendor.dashboard');
+
+    // --- TAMBAHKAN ROUTE INI ---
+    Route::get('/products/create', function () {
+        return Inertia::render('Vendor/ProductCreate'); // Sesuaikan nama page
+    })->name('products.create'); 
+    // ----------------------------
+});
+// ...
 
     // Courier
     Route::middleware(['role:kurir'])->prefix('courier')->group(function () {
