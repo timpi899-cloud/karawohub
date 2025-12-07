@@ -1,223 +1,422 @@
 import React, { useState } from 'react';
-import { Head, Link } from '@inertiajs/react';
-import { Heart, ShoppingCart, Trash2, X } from 'lucide-react';
+import { Head, Link, usePage } from '@inertiajs/react';
+import {
+  MapPin, Navigation, Phone, Package, CheckCircle, Clock, User, Home, List, LogOut
+} from 'lucide-react';
 
-// Import komponen UI dari folder Shadcn yang sudah dipindah
+// Perbaikan Alias (Menggunakan alias '@/')
 import { Button } from '@/Components/ui/button';
-import { Card } from '@/Components/ui/card';
+import { Badge } from '@/Components/ui/badge';
+import { PageProps } from '@/types'; // Import PageProps
 
-// Import Layout utama
-import MainLayout from '@/Layouts/MainLayout';
+// --- MOCK DATA ---
+// Mock delivery jobs
+const deliveryJobs = {
+  available: [
+    {
+      id: 'DEL-1234',
+      orderId: 'ORD-1234',
+      pickup: {
+        vendor: 'Karawo Artisan Collection',
+        address: 'Jl. Sudirman No. 123, Jakarta Pusat',
+        phone: '+62 812-3456-7890',
+      },
+      delivery: {
+        customer: 'Sarah Johnson',
+        address: 'Jl. Gatot Subroto No. 456, Jakarta Selatan',
+        phone: '+62 821-9876-5432',
+      },
+      distance: '5.2 km',
+      fee: 25000,
+      items: 2,
+    },
+    {
+      id: 'DEL-1235',
+      orderId: 'ORD-1235',
+      pickup: {
+        vendor: 'Modern Fashion Co.',
+        address: 'Jl. Thamrin No. 789, Jakarta Pusat',
+        phone: '+62 813-2468-1357',
+      },
+      delivery: {
+        customer: 'Michael Chen',
+        address: 'Jl. Rasuna Said No. 321, Jakarta Selatan',
+        phone: '+62 822-1357-2468',
+      },
+      distance: '3.8 km',
+      fee: 20000,
+      items: 1,
+    },
+  ],
+  active: [
+    {
+      id: 'DEL-1230',
+      orderId: 'ORD-1230',
+      pickup: {
+        vendor: 'Batik Heritage',
+        address: 'Jl. MH Thamrin No. 555, Jakarta Pusat',
+        phone: '+62 814-5555-6666',
+      },
+      delivery: {
+        customer: 'Emma Davis',
+        address: 'Jl. Kuningan No. 888, Jakarta Selatan',
+        phone: '+62 823-7777-8888',
+      },
+      distance: '4.5 km',
+      fee: 22000,
+      items: 3,
+      status: 'picked_up',
+    },
+  ],
+  completed: [
+    {
+      id: 'DEL-1229',
+      orderId: 'ORD-1229',
+      completedAt: '2025-12-07 14:30',
+      fee: 25000,
+      customer: 'James Wilson',
+    },
+    {
+      id: 'DEL-1228',
+      orderId: 'ORD-1228',
+      completedAt: '2025-12-07 12:15',
+      fee: 20000,
+      customer: 'Lisa Anderson',
+    },
+  ],
+};
+// --- END MOCK DATA ---
 
-interface FavoriteItem {
-  id: number;
-  name: string;
-  price: number;
-  image: string;
-  category: string;
-  inStock: boolean;
-}
+// Component utama
+export default function CourierIndex() {
+  const [activeTab, setActiveTab] = useState<'available' | 'active' | 'completed'>(
+    'available'
+  );
+  
+  // Ambil data user dari Inertia Props
+  const { auth } = usePage<PageProps>().props;
+  const user = auth?.user;
 
-// Mock Data (Nanti bisa diganti dengan props dari database)
-const initialFavorites: FavoriteItem[] = [
-  {
-    id: 1,
-    name: 'Red Evening Dress',
-    price: 299000,
-    image: 'https://images.unsplash.com/photo-1643792132036-859d3be55fa7?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxyZWQlMjBkcmVzcyUyMGZhc2hpb258ZW58MXx8fHwxNzYxMzgwOTA5fDA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=figma&utm_medium=referral',
-    category: 'Women',
-    inStock: true
-  },
-  {
-    id: 2,
-    name: 'Premium Suit',
-    price: 599000,
-    image: 'https://images.unsplash.com/photo-1633193020624-67cd4dc6efcf?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxtZW4lMjBzdWl0JTIwZmFzaGlvbnxlbnwxfHx8fDE3NjEzMDk0MTN8MA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=figma&utm_medium=referral',
-    category: 'Men',
-    inStock: true
-  },
-  {
-    id: 3,
-    name: 'Designer Jacket',
-    price: 399000,
-    image: 'https://images.unsplash.com/photo-1614453965422-33e3600d033d?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHx3b21lbiUyMGphY2tldCUyMGZhc2hpb258ZW58MXx8fHwxNzYxMzA3MjE2fDA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=figma&utm_medium=referral',
-    category: 'Women',
-    inStock: true
-  },
-  {
-    id: 4,
-    name: 'Elegant Blouse',
-    price: 159000,
-    image: 'https://images.unsplash.com/photo-1761117228880-df2425bd70da?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHx3b21lbiUyMGJsb3VzZSUyMGVsZWdhbnR8ZW58MXx8fHwxNzYxMzgxNzUwfDA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=figma&utm_medium=referral',
-    category: 'Women',
-    inStock: false
-  },
-  {
-    id: 5,
-    name: 'Leather Jacket',
-    price: 499000,
-    image: 'https://images.unsplash.com/photo-1548883354-94bcfe321cbb?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxtZW4lMjBqYWNrZXQlMjBzdHlsZXxlbnwxfHx8fDE3NjEzODE3NTF8MA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=figma&utm_medium=referral',
-    category: 'Men',
-    inStock: true
-  },
-  {
-    id: 6,
-    name: 'Premium Accessories',
-    price: 89000,
-    image: 'https://images.unsplash.com/photo-1569388330292-79cc1ec67270?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxmYXNoaW9uJTIwYWNjZXNzb3JpZXN8ZW58MXx8fHwxNzYxMjk1MzIwfDA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=figma&utm_medium=referral',
-    category: 'Accessories',
-    inStock: true
-  }
-];
-
-export default function FavoritesPage() {
-  const [favorites, setFavorites] = useState<FavoriteItem[]>(initialFavorites);
-
-  const removeFavorite = (id: number) => {
-    setFavorites(favorites.filter(item => item.id !== id));
+  const handleAcceptJob = (jobId: string) => {
+    alert(`Job ${jobId} accepted! Navigating to pickup location...`);
+    // TODO: Ganti alert ini dengan POST request Inertia ke endpoint /courier/job/accept
   };
 
-  const clearAllFavorites = () => {
-    setFavorites([]);
+  const handleMarkDelivered = (jobId: string) => {
+    alert(`Delivery ${jobId} marked as completed!`);
+    // TODO: Ganti alert ini dengan POST request Inertia ke endpoint /courier/job/complete
   };
 
   return (
-    <MainLayout>
-      <Head title="Favorites" />
+    <div className="min-h-screen bg-gray-100">
+      <Head title="Courier Portal" />
       
-      <div className="min-h-screen bg-gray-50">
-        {/* Header Section */}
-        <section className="bg-white py-12 px-4 border-b">
-          <div className="max-w-7xl mx-auto">
-            <div className="flex items-center justify-between">
-              <div>
-                <h1 className="text-4xl font-bold mb-2 flex items-center gap-3 text-gray-900">
-                  <Heart className="w-10 h-10 text-red-600 fill-red-600" />
-                  My Favorites
-                </h1>
-                <p className="text-gray-600">
-                  {favorites.length} {favorites.length === 1 ? 'item' : 'items'} saved
-                </p>
-              </div>
-              {favorites.length > 0 && (
-                <Button
-                  variant="outline"
-                  onClick={clearAllFavorites}
-                  className="border-red-600 text-red-600 hover:bg-red-50"
-                >
-                  <Trash2 className="w-4 h-4 mr-2" />
-                  Clear All
-                </Button>
-              )}
+      {/* Top Navigation - High Contrast for Outdoor Visibility */}
+      <div className="bg-red-600 text-white sticky top-0 z-50 shadow-lg">
+        <div className="max-w-4xl mx-auto px-4">
+          <div className="flex items-center justify-between h-16">
+            <h1 className="text-xl font-bold">Courier Portal</h1>
+            <div className="flex items-center gap-4">
+              {/* Display User Name */}
+              <span className="text-sm hidden sm:block">
+                Hi, {user?.nama.split(' ')[0] || 'Kurir'}
+              </span>
+              
+              {/* Logout Button menggunakan Link Inertia */}
+              <Link href={route('logout')} method="post" as="button" className="p-1 hover:bg-red-700 rounded transition" aria-label="Logout">
+                <LogOut className="w-5 h-5" />
+              </Link>
+              
+              <Badge className="bg-white text-red-600 px-3 py-1">
+                Available: {deliveryJobs.available.length}
+              </Badge>
             </div>
           </div>
-        </section>
+        </div>
+      </div>
 
-        {/* Favorites Grid */}
-        <section className="py-12 px-4">
-          <div className="max-w-7xl mx-auto">
-            {favorites.length === 0 ? (
-              <div className="text-center py-20">
-                <Heart className="w-24 h-24 text-gray-300 mx-auto mb-6" />
-                <h2 className="text-3xl font-bold mb-4 text-gray-800">Your wishlist is empty</h2>
-                <p className="text-xl text-gray-600 mb-8">
-                  Save items you love to your favorites
-                </p>
-                <Link href={route('home')}>
-                  <Button className="bg-red-600 hover:bg-red-700 text-white px-8 py-3 text-lg">
-                    Start Shopping
-                  </Button>
-                </Link>
+      {/* Tab Navigation (Sisanya sama) */}
+      <div className="bg-white border-b sticky top-16 z-40">
+        <div className="max-w-4xl mx-auto px-4">
+          <div className="flex gap-1">
+            <button
+              onClick={() => setActiveTab('available')}
+              className={`flex-1 py-4 relative ${
+                activeTab === 'available'
+                  ? 'text-red-600'
+                  : 'text-gray-600'
+              }`}
+            >
+              <div className="flex items-center justify-center gap-2">
+                <List className="w-5 h-5" />
+                Available
+              </div>
+              {activeTab === 'available' && (
+                <div className="absolute bottom-0 left-0 right-0 h-1 bg-red-600" />
+              )}
+            </button>
+            <button
+              onClick={() => setActiveTab('active')}
+              className={`flex-1 py-4 relative ${
+                activeTab === 'active'
+                  ? 'text-red-600'
+                  : 'text-gray-600'
+              }`}
+            >
+              <div className="flex items-center justify-center gap-2">
+                <Package className="w-5 h-5" />
+                Active
+                {deliveryJobs.active.length > 0 && (
+                  <Badge className="bg-red-600 text-white ml-1">
+                    {deliveryJobs.active.length}
+                  </Badge>
+                )}
+              </div>
+              {activeTab === 'active' && (
+                <div className="absolute bottom-0 left-0 right-0 h-1 bg-red-600" />
+              )}
+            </button>
+            <button
+              onClick={() => setActiveTab('completed')}
+              className={`flex-1 py-4 relative ${
+                activeTab === 'completed'
+                  ? 'text-red-600'
+                  : 'text-gray-600'
+              }`}
+            >
+              <div className="flex items-center justify-center gap-2">
+                <CheckCircle className="w-5 h-5" />
+                Completed
+              </div>
+              {activeTab === 'completed' && (
+                <div className="absolute bottom-0 left-0 right-0 h-1 bg-red-600" />
+              )}
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Main Content */}
+      <div className="max-w-4xl mx-auto px-4 py-6">
+        {/* Available Jobs */}
+        {activeTab === 'available' && (
+          <div className="space-y-4">
+            {deliveryJobs.available.length === 0 ? (
+              <div className="bg-white rounded-lg p-12 text-center">
+                <Package className="w-16 h-16 text-gray-300 mx-auto mb-4" />
+                <p className="text-gray-500">No available deliveries at the moment</p>
               </div>
             ) : (
-              <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-6">
-                {favorites.map((item) => (
-                  <Card key={item.id} className="overflow-hidden group relative hover:shadow-lg transition-shadow duration-300">
-                    <button
-                      onClick={() => removeFavorite(item.id)}
-                      className="absolute top-4 right-4 z-10 p-2 bg-white rounded-full shadow-lg hover:bg-red-50 transition-colors"
-                      aria-label="Remove from favorites"
-                    >
-                      <X className="w-4 h-4 text-red-600" />
-                    </button>
+              deliveryJobs.available.map((job) => (
+                <div
+                  key={job.id}
+                  className="bg-white rounded-lg shadow-md border-2 border-gray-200"
+                >
+                  {/* Header */}
+                  <div className="bg-red-50 px-6 py-4 border-b flex items-center justify-between">
+                    <div>
+                      <p className="text-sm text-gray-600">Delivery ID</p>
+                      <p className="text-lg">{job.id}</p>
+                    </div>
+                    <div className="text-right">
+                      <p className="text-sm text-gray-600">Delivery Fee</p>
+                      <p className="text-xl text-red-600">
+                        Rp {job.fee.toLocaleString('id-ID')}
+                      </p>
+                    </div>
+                  </div>
 
-                    <div className="relative h-80 overflow-hidden">
-                      <img
-                        src={item.image}
-                        alt={item.name}
-                        className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
-                      />
-                      <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors duration-300" />
-                      <div className="absolute top-4 left-4 bg-white/90 text-gray-800 px-3 py-1 text-sm font-medium rounded-sm">
-                        {item.category}
-                      </div>
-                      {!item.inStock && (
-                        <div className="absolute bottom-4 left-4 right-4 bg-red-600 text-white text-center py-2 font-medium">
-                          Out of Stock
+                  {/* Pickup Location */}
+                  <div className="px-6 py-5 border-b bg-blue-50/50">
+                    <div className="flex gap-4">
+                      <div className="flex-shrink-0">
+                        <div className="w-10 h-10 bg-blue-600 rounded-full flex items-center justify-center">
+                          <Home className="w-5 h-5 text-white" />
                         </div>
-                      )}
-                    </div>
-
-                    <div className="p-4 bg-white">
-                      <h3 className="mb-2 font-semibold text-lg text-gray-900 truncate">{item.name}</h3>
-                      <div className="flex items-center justify-between mt-4">
-                        <span className="text-xl font-bold text-red-600">
-                          Rp {item.price.toLocaleString('id-ID')}
-                        </span>
-                        <Button
-                          size="sm"
-                          className="bg-red-600 hover:bg-red-700 text-white"
-                          disabled={!item.inStock}
+                      </div>
+                      <div className="flex-1">
+                        <p className="text-sm text-gray-600 mb-1">PICKUP FROM</p>
+                        <p className="mb-1">{job.pickup.vendor}</p>
+                        <p className="text-sm text-gray-700 mb-2">
+                          {job.pickup.address}
+                        </p>
+                        <a
+                          href={`tel:${job.pickup.phone}`}
+                          className="flex items-center gap-2 text-sm text-blue-600 hover:text-blue-700"
                         >
-                          <ShoppingCart className="w-4 h-4 mr-2" />
-                          {item.inStock ? 'Add' : 'Unavailable'}
-                        </Button>
+                          <Phone className="w-4 h-4" />
+                          {job.pickup.phone}
+                        </a>
                       </div>
                     </div>
-                  </Card>
-                ))}
-              </div>
+                  </div>
+
+                  {/* Delivery Location */}
+                  <div className="px-6 py-5 border-b">
+                    <div className="flex gap-4">
+                      <div className="flex-shrink-0">
+                        <div className="w-10 h-10 bg-red-600 rounded-full flex items-center justify-center">
+                          <MapPin className="w-5 h-5 text-white" />
+                        </div>
+                      </div>
+                      <div className="flex-1">
+                        <p className="text-sm text-gray-600 mb-1">DELIVER TO</p>
+                        <p className="mb-1">{job.delivery.customer}</p>
+                        <p className="text-sm text-gray-700 mb-2">
+                          {job.delivery.address}
+                        </p>
+                        <a
+                          href={`tel:${job.delivery.phone}`}
+                          className="flex items-center gap-2 text-sm text-red-600 hover:text-red-700"
+                        >
+                          <Phone className="w-4 h-4" />
+                          {job.delivery.phone}
+                        </a>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Footer Info & Actions */}
+                  <div className="px-6 py-4">
+                    <div className="flex items-center justify-between mb-4">
+                      <div className="flex items-center gap-4 text-sm text-gray-600">
+                        <div className="flex items-center gap-1">
+                          <Navigation className="w-4 h-4" />
+                          {job.distance}
+                        </div>
+                        <div className="flex items-center gap-1">
+                          <Package className="w-4 h-4" />
+                          {job.items} {job.items === 1 ? 'item' : 'items'}
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="flex gap-3">
+                      <Button
+                        variant="outline"
+                        className="flex-1 h-12 border-2"
+                        onClick={() => alert('Opening map...')}
+                      >
+                        <Navigation className="w-5 h-5 mr-2" />
+                        View Route
+                      </Button>
+                      <Button
+                        className="flex-1 h-12 bg-red-600 hover:bg-red-700 text-white"
+                        onClick={() => handleAcceptJob(job.id)}
+                      >
+                        Accept Job
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+              ))
             )}
           </div>
-        </section>
+        )}
 
-        {/* Tips Section */}
-        {favorites.length > 0 && (
-          <section className="bg-white py-12 px-4 border-t">
-            <div className="max-w-7xl mx-auto">
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-8 text-center">
-                <div className="p-6">
-                  <div className="w-12 h-12 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                    <Heart className="w-6 h-6 text-red-600" />
-                  </div>
-                  <h3 className="mb-2 font-bold text-lg">Save for Later</h3>
-                  <p className="text-gray-600 text-sm">
-                    Keep track of items you're interested in
-                  </p>
-                </div>
-                <div className="p-6">
-                  <div className="w-12 h-12 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                    <span className="text-2xl">🔔</span>
-                  </div>
-                  <h3 className="mb-2 font-bold text-lg">Price Alerts</h3>
-                  <p className="text-gray-600 text-sm">
-                    Get notified when prices drop
-                  </p>
-                </div>
-                <div className="p-6">
-                  <div className="w-12 h-12 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                    <span className="text-2xl">📱</span>
-                  </div>
-                  <h3 className="mb-2 font-bold text-lg">Share & Sync</h3>
-                  <p className="text-gray-600 text-sm">
-                    Access your favorites on any device
-                  </p>
-                </div>
+        {/* Active Deliveries */}
+        {activeTab === 'active' && (
+          <div className="space-y-4">
+            {deliveryJobs.active.length === 0 ? (
+              <div className="bg-white rounded-lg p-12 text-center">
+                <Clock className="w-16 h-16 text-gray-300 mx-auto mb-4" />
+                <p className="text-gray-500">No active deliveries</p>
               </div>
-            </div>
-          </section>
+            ) : (
+              deliveryJobs.active.map((job) => (
+                <div
+                  key={job.id}
+                  className="bg-white rounded-lg shadow-md border-2 border-red-200"
+                >
+                  {/* Active Job Header */}
+                  <div className="bg-red-600 text-white px-6 py-4 border-b flex items-center justify-between">
+                    <div>
+                      <p className="text-sm opacity-90">Active Delivery</p>
+                      <p className="text-lg">{job.id}</p>
+                    </div>
+                    <Badge className="bg-white text-red-600">
+                      {job.status === 'picked_up' ? 'Picked Up' : 'In Transit'}
+                    </Badge>
+                  </div>
+
+                  {/* Delivery Info */}
+                  <div className="px-6 py-5 border-b">
+                    <div className="flex gap-4">
+                      <div className="flex-shrink-0">
+                        <div className="w-10 h-10 bg-red-600 rounded-full flex items-center justify-center">
+                          <MapPin className="w-5 h-5 text-white" />
+                        </div>
+                      </div>
+                      <div className="flex-1">
+                        <p className="text-sm text-gray-600 mb-1">DELIVERING TO</p>
+                        <p className="mb-1">{job.delivery.customer}</p>
+                        <p className="text-sm text-gray-700 mb-2">
+                          {job.delivery.address}
+                        </p>
+                        <a
+                          href={`tel:${job.delivery.phone}`}
+                          className="flex items-center gap-2 text-sm text-red-600 hover:text-red-700"
+                        >
+                          <Phone className="w-4 h-4" />
+                          {job.delivery.phone}
+                        </a>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Actions */}
+                  <div className="px-6 py-4">
+                    <div className="flex gap-3">
+                      <Button
+                        variant="outline"
+                        className="flex-1 h-12 border-2"
+                        onClick={() => alert('Opening navigation...')}
+                      >
+                        <Navigation className="w-5 h-5 mr-2" />
+                        Navigate
+                      </Button>
+                      <Button
+                        className="flex-1 h-12 bg-red-600 hover:bg-red-700 text-white"
+                        onClick={() => handleMarkDelivered(job.id)}
+                      >
+                        <CheckCircle className="w-5 h-5 mr-2" />
+                        Mark Delivered
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+        )}
+
+        {/* Completed Deliveries */}
+        {activeTab === 'completed' && (
+          <div className="space-y-3">
+            {deliveryJobs.completed.map((job) => (
+              <div
+                key={job.id}
+                className="bg-white rounded-lg shadow-sm border p-4 flex items-center justify-between"
+              >
+                <div className="flex items-center gap-4">
+                  <div className="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center">
+                    <CheckCircle className="w-5 h-5 text-green-600" />
+                  </div>
+                  <div>
+                    <p className="mb-1">{job.id}</p>
+                    <p className="text-sm text-gray-600">
+                      {job.customer} • {job.completedAt}
+                    </p>
+                  </div>
+                </div>
+                <p className="text-green-600">
+                  +Rp {job.fee.toLocaleString('id-ID')}
+                </p>
+              </div>
+            ))}
+          </div>
         )}
       </div>
-    </MainLayout>
+    </div>
   );
 }

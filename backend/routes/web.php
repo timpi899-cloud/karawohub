@@ -6,9 +6,12 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 // --- UBAH BAGIAN INI (Arahkan ke Folder Api) ---
+use App\Http\Controllers\VendorProductPageController;
 use App\Http\Controllers\Api\HomeController;
 use App\Http\Controllers\Api\ProductController;
 use App\Http\Controllers\Api\AuthController; // Jika login juga di API
+use App\Http\Controllers\VendorDashboardController; // <-- Pastikan ini diimport
+use App\Http\Controllers\Api\VendorProductController; // <-- Pastikan ini diimport
 
 // --- PUBLIC ROUTES ---
 
@@ -85,6 +88,21 @@ Route::middleware(['auth'])->group(function () {
     })->name('favorites');
 
     // Vendor
+   Route::middleware(['auth', 'role:vendor'])->prefix('vendor')->group(function () {
+    
+    // Rute Tampilan (View) - Menggunakan VendorProductPageController
+    Route::get('/dashboard', [VendorDashboardControLler::class, 'index'])->name('vendor.dashboard'); 
+    Route::get('/products', [VendorProductPageController::class, 'index'])->name('vendor.products.index');
+    Route::get('/products/create', [VendorProductPageController::class, 'create'])->name('vendor.products.create');
+    Route::get('/products/{product}/edit', [VendorProductPageController::class, 'edit'])->name('vendor.products.edit');
+    // Note: products.show bisa dibuat jika diperlukan
+
+    // Rute Aksi (API/Inertia Action) - Menggunakan VendorProductController
+    // Rute ini dipanggil oleh Inertia.js (router.post/put/delete)
+    Route::post('/products', [VendorProductController::class, 'store'])->name('vendor.products.store');
+    Route::put('/products/{product}', [VendorProductController::class, 'update'])->name('vendor.products.update');
+    Route::delete('/products/{product}', [VendorProductController::class, 'destroy'])->name('vendor.products.destroy');
+});
     // routes/web.php
 // ...
 Route::middleware(['role:vendor'])->prefix('vendor')->group(function () {
