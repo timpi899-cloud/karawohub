@@ -11,16 +11,18 @@ return new class extends Migration
      */
     public function up(): void
     {
+        // ... di dalam function up()
         Schema::create('products', function (Blueprint $table) {
             $table->id();
             $table->unsignedBigInteger('vendor_id');
             $table->string('nama');
+            $table->string('kategori'); // <--- TAMBAHKAN INI
             $table->string('motif')->nullable();
             $table->string('bahan')->nullable();
             $table->integer('stok');
             $table->integer('harga');
             $table->text('deskripsi')->nullable();
-            $table->enum('status', ['pending', 'aktif', 'blokir'])->default('pending'); // validasi admin
+            $table->enum('status', ['pending', 'aktif', 'blokir'])->default('pending');
             $table->timestamps();
 
             $table->foreign('vendor_id')->references('id')->on('vendors');
